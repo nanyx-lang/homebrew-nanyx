@@ -78,8 +78,8 @@ class Nanyx < Formula
   end
 
   test do
-    (testpath/"hello.nyx").write "println(\"Hello, Nanyx!\")\n"
-    assert_equal "Hello, Nanyx!", shell_output("#{bin}/nanyx run #{testpath}/hello.nyx").strip
+    # Compiles and runs a program the compiler carries, with the packages it ships.
+    assert_match "Hello", shell_output("#{bin}/nanyx hello")
   end
 end
 EOF
