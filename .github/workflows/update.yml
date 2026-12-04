@@ -1,0 +1,93 @@
+name: Update
+
+# Keeps Formula/nanyx.rb in step with the newest `compiler/<version>` release of nanyx-lang/nanyx, as the Scoop
+# bucket's Excavator keeps its manifest: update-formula.sh writes the formula from the releases API, each platform
+# installs nanyx from it and runs a program, and only then is it committed. It runs whether or not there is a new
+# release, so the daily run also checks the formula that's published.
+#
+# The tests run here rather than on push because a push made with GITHUB_TOKEN starts no other workflow.
+
+on:
+  schedule:
+    - cron: '47 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  formula:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.write.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write the formula for the newest release
+        id: write
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          version="$(./update-formula.sh)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          cat Formula/nanyx.rb
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formula
+          path: Formula/nanyx.rb
+
+  test:
+    needs: formula
+    strategy:
+      fail-fast: false
+      matrix:
+        # Apple silicon, Intel macOS, and Linux.
+        os: [macos-latest, macos-15-intel, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: formula
+          path: Formula
+
+      # Taps this checkout as nanyx-lang/nanyx, so the formula installs as a user's would.
+      - uses: Homebrew/actions/setup-homebrew@main
+
+      - name: Install and test nanyx
+        run: |
+          brew install nanyx-lang/nanyx/nanyx
+          nanyx --help
+          brew test nanyx-lang/nanyx/nanyx
+
+  commit:
+    needs: [formula, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: formula
+          path: Formula
+
+      - name: Commit the formula
+        env:
+          VERSION: ${{ needs.formula.outputs.version }}
+        run: |
+          git add Formula/nanyx.rb
+          if git diff --cached --quiet; then
+            echo "nanyx **$VERSION** is already the latest version; the formula is unchanged." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "Updated nanyx to version **$VERSION**." >> "$GITHUB_STEP_SUMMARY"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "nanyx: Update to version $VERSION"
+          git push
