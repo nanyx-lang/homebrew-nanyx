@@ -57,8 +57,20 @@ jobs:
           name: formula
           path: Formula
 
-      # Taps this checkout as nanyx-lang/nanyx, so the formula installs as a user's would.
-      - uses: Homebrew/actions/setup-homebrew@main
+      # The runners have Homebrew installed; on Linux it isn't on the PATH.
+      - name: Put Homebrew on the PATH
+        if: runner.os == 'Linux'
+        run: echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
+
+      # A tap is a clone, so the new formula is committed here, never pushed, and this checkout tapped as
+      # nanyx-lang/nanyx: the formula installs as a user's would.
+      - name: Tap this checkout with the new formula
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Formula/nanyx.rb
+          git diff --cached --quiet || git commit -q -m "The formula to test"
+          brew tap nanyx-lang/nanyx "$GITHUB_WORKSPACE"
 
       - name: Install and test nanyx
         run: |
