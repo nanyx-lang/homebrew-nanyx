@@ -2,27 +2,27 @@
 class Nanyx < Formula
   desc "Compiler and tools for the Nanyx programming language"
   homepage "https://nanyx.dev"
-  version "0.73.0"
+  version "0.76.0"
 
   on_macos do
     on_arm do
-      url "https://github.com/nanyx-lang/nanyx/releases/download/compiler%2F0.73.0/nanyx-0.73.0-osx-arm64.tar.gz"
-      sha256 "a5023af88a503bb886886423fe470e5e2bf2f772bfb6ad85d77b198823cdc79f"
+      url "https://github.com/nanyx-lang/nanyx/releases/download/compiler%2F0.76.0/nanyx-0.76.0-osx-arm64.tar.gz"
+      sha256 "ce4ee30a960e64d3a021be8eb3fdf427c59e94061c75166c6a914f81c0225db6"
     end
     on_intel do
-      url "https://github.com/nanyx-lang/nanyx/releases/download/compiler%2F0.73.0/nanyx-0.73.0-osx-x64.tar.gz"
-      sha256 "b69bc2314ae7418615b530801d5157536d5a4cabcc13d5fc5c7c8eda3fc79d5b"
+      url "https://github.com/nanyx-lang/nanyx/releases/download/compiler%2F0.76.0/nanyx-0.76.0-osx-x64.tar.gz"
+      sha256 "2c555ee3e4d938fe4571ab2be1e6f848557506f46d535d351dc4c5475da74552"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/nanyx-lang/nanyx/releases/download/compiler%2F0.73.0/nanyx-0.73.0-linux-arm64.tar.gz"
-      sha256 "7cb925190bb741e3779fdafffff97808ce6fbc88a1ad034dc53eba6c54d463e8"
+      url "https://github.com/nanyx-lang/nanyx/releases/download/compiler%2F0.76.0/nanyx-0.76.0-linux-arm64.tar.gz"
+      sha256 "1486315188d17ffbd5e10703a729d4ef8182cce2a997348d80e797acaec8b33e"
     end
     on_intel do
-      url "https://github.com/nanyx-lang/nanyx/releases/download/compiler%2F0.73.0/nanyx-0.73.0-linux-x64.tar.gz"
-      sha256 "8641f91716fb3866ee438f72cc59bcba909f4aaf68645e6847d1f9048e910102"
+      url "https://github.com/nanyx-lang/nanyx/releases/download/compiler%2F0.76.0/nanyx-0.76.0-linux-x64.tar.gz"
+      sha256 "12af4a63b27fd36835e8d7fef4b43bb001d5055da8aba318530547f44f259b26"
     end
   end
 
